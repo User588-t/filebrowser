@@ -72,7 +72,10 @@ export function detectLocale(): string {
     return mappedLocale;
   }
   const prefix = browserLocale.split('-')[0] ?? '';
-  return availableLocalesMap.get(prefix) ?? 'en';
+  // Browser language codes that differ from the internal key ("uk" -> "ua", "cs" -> "cz").
+  // Without this, a device set to Ukrainian (uk-UA) or Czech (cs-CZ) fell back to English.
+  const internalKey = [...internalToStandard].find(([, standard]) => standard === prefix)?.[0] ?? prefix;
+  return availableLocalesMap.get(internalKey) ?? 'en';
 }
 
 // List of RTL languages

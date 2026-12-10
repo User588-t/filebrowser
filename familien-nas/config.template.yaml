@@ -1,0 +1,79 @@
+# ============================================================================
+#  Familien-NAS - Konfiguration (FileBrowser Quantum)
+#
+#  Diese Datei ist die VORLAGE. install.cmd ersetzt die Platzhalter @NAME@ und
+#  legt die fertige Datei als config.yaml in den Installationsordner.
+#  Spaeter aenderst du nur noch die fertige config.yaml (Doku, Abschnitt 5/6).
+#
+#  Wichtig: Pfade immer mit / schreiben (D:/Medien), nicht mit \.
+# ============================================================================
+
+http:
+  listen: "@LISTEN@"                  # 0.0.0.0 = im ganzen Heimnetz erreichbar
+  port: @PORT@                        # 80 = Adresse ohne Portnummer (http://nas.local)
+  externalUrl: "@EXTERNAL_URL@"       # so erscheint der Gaeste-Link (kurze Adresse)
+
+server:
+  disableUpdateCheck: false           # zeigt dir (Admin) einen Hinweis bei neuen Versionen
+  cacheDir: "@CACHE_DIR@"             # Vorschaubilder, gehoert auf die grosse Platte, nicht auf C:
+  logging:
+    - levels: "warning|error"         # Logdatei klein halten
+      apiLevels: "warning|error"
+  database:
+    path: "@INSTALL_DIR@/filebrowser.sqlite"
+    activity:                         # Protokoll: wer hat wann was geoeffnet/heruntergeladen
+      disabled: false
+      retentionDays: 90               # so lange bleiben die Eintraege erhalten
+  sources:
+    - path: "@MEDIA_DIR@"             # Datenordner (Wurzel aller Freigaben)
+      name: "Familien-NAS"            # nicht aendern, gaeste-link.cmd benutzt diesen Namen
+      config:
+        readOnly: true                # nichts ueber die Weboberflaeche loeschen/aendern/hochladen
+        defaultEnabled: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: false
+          delete: false
+          create: false
+        # Achtung: Gaeste sehen ALLES im Datenordner. Es gibt keine sichere Ordner-Auswahl
+        # innerhalb eines Datenordners (getestet: "includeRootItem" blendet Ordner nur in der
+        # Liste aus, der direkte Pfad bliebe erreichbar). Lege fuer das NAS einen eigenen
+        # Ordner mit genau dem an, was Gaeste sehen duerfen, und trage ihn oben als path ein.
+
+auth:
+  methods:
+    password:
+      enabled: true
+      signup: false                   # niemand kann sich selbst ein Konto anlegen
+      adminUsername: "admin"
+      adminPassword: "@ADMIN_PASSWORD@"
+
+frontend:
+  name: "Familien-NAS"                # neutraler Titel (Browser-Tab, Login-Seite)
+
+userDefaults:
+  ui:
+    locale: ""                        # leer = Sprache des Geraets (de / ru / uk ...)
+  listing:
+    viewMode: "grid"                  # Kacheln mit Vorschaubildern
+  preview:
+    image: true
+    video: true
+    audio: true
+    popup: true
+    highQuality: true
+
+shareDefaults:                        # Vorgaben, falls du im Admin-Bereich selbst einen Link anlegst
+  title: "Familien-NAS"
+  viewMode: "grid"
+  disableLoginOption: true            # Gaeste sehen keinen Anmelde-Knopf
+  quickDownload: true
+  allowCreate: false
+  allowModify: false
+  allowDelete: false
+  allowReplacements: false
+
+integrations:
+  media:
+    ffmpegPath: "@FFMPEG_DIR@"        # Video-Vorschaubilder; Ordner mit ffmpeg.exe und ffprobe.exe
